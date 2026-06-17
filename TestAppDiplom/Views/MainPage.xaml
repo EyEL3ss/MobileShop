@@ -1,0 +1,406 @@
+<ContentPage
+    x:Class="TestAppDiplom.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Главная"
+    BackgroundColor="{AppThemeBinding Light=#F4F7FB, Dark=#111827}">
+
+    <Grid RowDefinitions="Auto,*">
+        <Border
+            Margin="12,12,12,8"
+            Padding="16"
+            Background="#172033"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 24">
+            <VerticalStackLayout Spacing="10">
+                <Label
+                    FontSize="12"
+                    Text="Горячие предложения"
+                    TextColor="#B9C6DD" />
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="24"
+                    MaxLines="2"
+                    Text="Технологии для жизни и работы"
+                    TextColor="White" />
+                <Label
+                    FontSize="13"
+                    MaxLines="2"
+                    Text="Лучшие смартфоны, ноутбуки и аксессуары по выгодным ценам."
+                    TextColor="#D7E1F0" />
+
+                <HorizontalStackLayout Spacing="8">
+                    <Button
+                        BackgroundColor="#1F6FEB"
+                        Command="{Binding OpenProductsCommand}"
+                        CornerRadius="14"
+                        FontSize="12"
+                        HeightRequest="36"
+                        Text="В каталог"
+                        TextColor="White" />
+                    <Button
+                        BackgroundColor="#F4F7FB"
+                        Command="{Binding CartCommand}"
+                        CornerRadius="14"
+                        FontSize="12"
+                        HeightRequest="36"
+                        Text="Корзина"
+                        TextColor="{AppThemeBinding Light=#172033, Dark=#111827}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="12" Spacing="16">
+                <SearchBar
+                    HeightRequest="44"
+                    Margin="0"
+                    Placeholder="Поиск товаров"
+                    SearchCommand="{Binding SearchCommand}" />
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" RowDefinitions="Auto,Auto">
+                    <Picker
+                        Title="Категория"
+                        ItemsSource="{Binding FilterCategories}"
+                        ItemDisplayBinding="{Binding Name}"
+                        SelectedItem="{Binding SelectedCategoryFilter}" />
+                    <Picker
+                        Grid.Column="1"
+                        Title="Производитель"
+                        ItemsSource="{Binding AvailableBrands}"
+                        SelectedItem="{Binding SelectedBrand}" />
+                    <Picker
+                        Grid.Row="1"
+                        Grid.ColumnSpan="2"
+                        Title="Сортировка по цене"
+                        ItemsSource="{Binding SortOptions}"
+                        SelectedItem="{Binding SelectedSortOption}" />
+                </Grid>
+
+                <Border
+                    Padding="16"
+                    BackgroundColor="{AppThemeBinding Light=White, Dark=#1F2937}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 20">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="4">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="18"
+                                    Text="{Binding CompareTitle}"
+                                    TextColor="{AppThemeBinding Light=#172033, Dark=White}" />
+                                <Label
+                                    FontSize="12"
+                                    Text="{Binding CompareHint}"
+                                    TextColor="{AppThemeBinding Light=#60708F, Dark=#9CA3AF}" />
+                            </VerticalStackLayout>
+                            <Button
+                                Grid.Column="1"
+                                BackgroundColor="#FFF1F2"
+                                Command="{Binding ClearComparisonCommand}"
+                                CornerRadius="10"
+                                FontSize="11"
+                                IsVisible="{Binding HasComparedProducts}"
+                                Text="Очистить"
+                                TextColor="#B42318" />
+                        </Grid>
+
+                        <Label
+                            FontSize="13"
+                            IsVisible="{Binding HasComparedProducts, Converter={StaticResource InvertedBoolConverter}}"
+                            Text="Выберите до двух товаров из блоков ниже, чтобы включить сравнение."
+                            TextColor="{AppThemeBinding Light=#60708F, Dark=#9CA3AF}" />
+
+                        <Grid
+                            ColumnDefinitions="*,*"
+                            ColumnSpacing="12"
+                            IsVisible="{Binding HasComparedProducts}"
+                            RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                            <Border
+                                Grid.Row="0"
+                                Padding="12"
+                                BackgroundColor="#F8FAFF"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 18">
+                                <VerticalStackLayout Spacing="8">
+                                    <Label
+                                        FontAttributes="Bold"
+                                        FontSize="14"
+                                        MaxLines="2"
+                                        Text="{Binding FirstComparedProduct.Name}"
+                                        TextColor="{AppThemeBinding Light=#172033, Dark=#111827}" />
+                                    <Button
+                                        BackgroundColor="#FFF1F2"
+                                        Command="{Binding RemoveComparedProductCommand}"
+                                        CommandParameter="{Binding FirstComparedProduct}"
+                                        CornerRadius="10"
+                                        FontSize="11"
+                                        IsVisible="{Binding HasFirstComparedProduct}"
+                                        Text="Убрать"
+                                        TextColor="#B42318" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Border
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Padding="12"
+                                BackgroundColor="#F8FAFF"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 18">
+                                <VerticalStackLayout Spacing="8">
+                                    <Label
+                                        FontAttributes="Bold"
+                                        FontSize="14"
+                                        MaxLines="2"
+                                        Text="{Binding SecondComparedProduct.Name}"
+                                        TextColor="{AppThemeBinding Light=#172033, Dark=#111827}" />
+                                    <Button
+                                        BackgroundColor="#FFF1F2"
+                                        Command="{Binding RemoveComparedProductCommand}"
+                                        CommandParameter="{Binding SecondComparedProduct}"
+                                        CornerRadius="10"
+                                        FontSize="11"
+                                        IsVisible="{Binding HasSecondComparedProduct}"
+                                        Text="Убрать"
+                                        TextColor="#B42318" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Label Grid.Row="1" Text="{Binding FirstComparedProduct.Brand}" TextColor="{AppThemeBinding Light=#172033, Dark=White}" />
+                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding SecondComparedProduct.Brand}" TextColor="{AppThemeBinding Light=#172033, Dark=White}" />
+
+                            <Label Grid.Row="2" Text="{Binding FirstComparedProduct.Price, StringFormat='{}{0:N0} ₽'}" TextColor="#1F6FEB" />
+                            <Label Grid.Row="2" Grid.Column="1" Text="{Binding SecondComparedProduct.Price, StringFormat='{}{0:N0} ₽'}" TextColor="#1F6FEB" />
+
+                            <Label Grid.Row="3" Text="{Binding FirstComparedProduct.Rating, StringFormat='Рейтинг: {0:F1}'}" TextColor="{AppThemeBinding Light=#172033, Dark=White}" />
+                            <Label Grid.Row="3" Grid.Column="1" Text="{Binding SecondComparedProduct.Rating, StringFormat='Рейтинг: {0:F1}'}" TextColor="{AppThemeBinding Light=#172033, Dark=White}" />
+
+                            <Label Grid.Row="4" Text="{Binding FirstComparedProduct.ReviewsCount, StringFormat='Отзывы: {0}'}" TextColor="{AppThemeBinding Light=#60708F, Dark=#9CA3AF}" />
+                            <Label Grid.Row="4" Grid.Column="1" Text="{Binding SecondComparedProduct.ReviewsCount, StringFormat='Отзывы: {0}'}" TextColor="{AppThemeBinding Light=#60708F, Dark=#9CA3AF}" />
+
+                            <Label Grid.Row="5" Text="{Binding FirstComparedProduct.StockQuantity, StringFormat='В наличии: {0} шт.'}" TextColor="{AppThemeBinding Light=#60708F, Dark=#9CA3AF}" />
+                            <Label Grid.Row="5" Grid.Column="1" Text="{Binding SecondComparedProduct.StockQuantity, StringFormat='В наличии: {0} шт.'}" TextColor="{AppThemeBinding Light=#60708F, Dark=#9CA3AF}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <ActivityIndicator
+                    HorizontalOptions="Center"
+                    IsRunning="{Binding IsBusy}"
+                    IsVisible="{Binding IsBusy}" />
+
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="18"
+                            Text="Категории"
+                            TextColor="#172033" />
+                        <Button
+                            Grid.Column="1"
+                            BackgroundColor="Transparent"
+                            Command="{Binding OpenProductsCommand}"
+                            CornerRadius="8"
+                            FontSize="12"
+                            Text="Все"
+                            TextColor="#1F6FEB" />
+                    </Grid>
+
+                    <CollectionView
+                        HeightRequest="140"
+                        ItemsSource="{Binding MainCategories}"
+                        SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout ItemSpacing="14" Orientation="Horizontal" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Padding="12"
+                                    BackgroundColor="{AppThemeBinding Light=White, Dark=#1F2937}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 18"
+                                    WidthRequest="140">
+                                    <VerticalStackLayout Spacing="6">
+                                        <Label
+                                            FontSize="22"
+                                            Text="{Binding Icon}"
+                                            TextColor="{AppThemeBinding Light=#172033, Dark=White}" />
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontSize="14"
+                                            MaxLines="1"
+                                            Text="{Binding Name}"
+                                            TextColor="{AppThemeBinding Light=#172033, Dark=White}" />
+                                        <Button
+                                            BackgroundColor="#EDF3FF"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.CategoryTappedCommand}"
+                                            CommandParameter="{Binding .}"
+                                            CornerRadius="10"
+                                            FontSize="11"
+                                            HeightRequest="28"
+                                            HorizontalOptions="Start"
+                                            Text="Смотреть"
+                                            TextColor="#1F6FEB" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="14">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="18"
+                        Text="Хит продаж"
+                        TextColor="#172033" />
+
+                    <CollectionView
+                        HeightRequest="350"
+                        ItemsSource="{Binding HitProducts}"
+                        SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout ItemSpacing="10" Orientation="Horizontal" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Padding="10"
+                                    BackgroundColor="{AppThemeBinding Light=White, Dark=#1F2937}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 18"
+                                    WidthRequest="250">
+                                    <VerticalStackLayout Spacing="6">
+                                        <Border
+                                            BackgroundColor="#F4F7FB"
+                                            HeightRequest="100"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 14">
+                                            <Image
+                                                Aspect="AspectFit"
+                                                HeightRequest="90"
+                                                Source="{Binding MainImageUrl}" />
+                                        </Border>
+                                        <Label
+                                            FontSize="11"
+                                            MaxLines="1"
+                                            Text="{Binding Brand}"
+                                            TextColor="{AppThemeBinding Light=#60708F, Dark=#9CA3AF}" />
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontSize="13"
+                                            MaxLines="2"
+                                            Text="{Binding Name}"
+                                            TextColor="{AppThemeBinding Light=#172033, Dark=White}" />
+                                        <Label
+                                            FontSize="15"
+                                            Text="{Binding Price, StringFormat='{}{0:N0} ₽'}"
+                                            TextColor="#1F6FEB" />
+                                        <Button
+                                            BackgroundColor="#172033"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ProductTappedCommand}"
+                                            CommandParameter="{Binding .}"
+                                            CornerRadius="10"
+                                            FontSize="11"
+                                            HeightRequest="32"
+                                            Text="Подробнее"
+                                            TextColor="White" />
+                                        <Button
+                                            BackgroundColor="#EDF3FF"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToggleCompareCommand}"
+                                            CommandParameter="{Binding .}"
+                                            CornerRadius="10"
+                                            FontSize="11"
+                                            HeightRequest="30"
+                                            Text="{Binding CompareButtonText}"
+                                            TextColor="#1F6FEB" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="8">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="18"
+                        Text="Новинки"
+                        TextColor="#172033" />
+
+                    <CollectionView ItemsSource="{Binding NewProducts}" SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Padding="12"
+                                    Margin="0,0,0,8"
+                                    BackgroundColor="{AppThemeBinding Light=White, Dark=#1F2937}"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 18">
+                                    <Grid ColumnDefinitions="80,*" ColumnSpacing="12">
+                                        <Border
+                                            BackgroundColor="#F4F7FB"
+                                            HeightRequest="80"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 14"
+                                            WidthRequest="80">
+                                            <Image
+                                                Aspect="AspectFit"
+                                                HeightRequest="70"
+                                                Source="{Binding MainImageUrl}" />
+                                        </Border>
+
+                                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                            <Label
+                                                FontAttributes="Bold"
+                                                FontSize="14"
+                                                MaxLines="2"
+                                                Text="{Binding Name}"
+                                                TextColor="{AppThemeBinding Light=#172033, Dark=White}" />
+                                            <Label
+                                                FontSize="11"
+                                                MaxLines="2"
+                                                Text="{Binding ShortDescription}"
+                                                TextColor="{AppThemeBinding Light=#60708F, Dark=#9CA3AF}" />
+                                            <Label
+                                                FontSize="15"
+                                                Text="{Binding Price, StringFormat='{}{0:N0} ₽'}"
+                                                TextColor="#1F6FEB" />
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Button
+                                                    BackgroundColor="#EDF3FF"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ProductTappedCommand}"
+                                                    CommandParameter="{Binding .}"
+                                                    CornerRadius="10"
+                                                    FontSize="11"
+                                                    HeightRequest="28"
+                                                    HorizontalOptions="Start"
+                                                    Text="Открыть"
+                                                    TextColor="#172033" />
+                                                <Button
+                                                    BackgroundColor="#EDF3FF"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToggleCompareCommand}"
+                                                    CommandParameter="{Binding .}"
+                                                    CornerRadius="10"
+                                                    FontSize="11"
+                                                    HeightRequest="28"
+                                                    HorizontalOptions="Start"
+                                                    Text="{Binding CompareButtonText}"
+                                                    TextColor="#1F6FEB" />
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+
+                <BoxView HeightRequest="10" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

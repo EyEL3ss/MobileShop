@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TestAppDiplom.Views.ProductDetailPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:converters="clr-namespace:TestAppDiplom.Converters"
+    Title="?????"
+    BackgroundColor="#F4F7FB">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:BoolToHeartColorConverter x:Key="BoolToHeartColorConverter" />
+            <converters:BoolToHeartConverter x:Key="BoolToHeartConverter" />
+            <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+            <ActivityIndicator
+                HorizontalOptions="Center"
+                IsRunning="{Binding IsBusy}"
+                IsVisible="{Binding IsBusy}" />
+
+            <Border
+                Padding="18"
+                BackgroundColor="White"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 24">
+                <VerticalStackLayout Spacing="16">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                        <Label
+                            FontSize="14"
+                            Text="{Binding Product.Brand}"
+                            TextColor="#60708F" />
+                        <Button
+                            Grid.Column="1"
+                            BackgroundColor="#FFF5F5"
+                            Command="{Binding ToggleWishlistCommand}"
+                            CornerRadius="16"
+                            FontSize="18"
+                            Text="{Binding IsInWishlist, Converter={StaticResource BoolToHeartConverter}}"
+                            TextColor="{Binding IsInWishlist, Converter={StaticResource BoolToHeartColorConverter}}" />
+
+                        <Label
+                            Grid.Row="1"
+                            Grid.ColumnSpan="2"
+                            FontAttributes="Bold"
+                            FontSize="24"
+                            Text="{Binding Product.Name}"
+                            TextColor="#172033" />
+                    </Grid>
+
+                    <Border
+                        BackgroundColor="#F4F7FB"
+                        HeightRequest="240"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 20">
+                        <Image
+                            Aspect="AspectFit"
+                            Source="{Binding Product.MainImageUrl}" />
+                    </Border>
+
+                    <HorizontalStackLayout Spacing="12">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="24"
+                            Text="{Binding Product.Price, StringFormat='{0:N0} ₽'}"
+                            TextColor="#1F6FEB" />
+                        <Label
+                            FontSize="18"
+                            Text="{Binding Product.OldPrice, StringFormat='{0:N0} ₽'}"
+                            TextColor="#98A2B3"
+                            TextDecorations="Strikethrough"
+                            IsVisible="{Binding Product.OldPrice, Converter={StaticResource InvertedBoolConverter}}" />
+                    </HorizontalStackLayout>
+
+                    <Label
+                        FontSize="14"
+                        Text="{Binding StockStatus}"
+                        TextColor="{Binding StockStatusColor}" />
+
+                    <Label
+                        FontSize="15"
+                        Text="{Binding Product.ShortDescription}"
+                        TextColor="#60708F" />
+
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding HasColors}">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="16"
+                            Text="Цвета"
+                            TextColor="#172033" />
+                        <CollectionView
+                            HeightRequest="52"
+                            ItemsSource="{Binding AvailableColors}"
+                            SelectionMode="None">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout ItemSpacing="8" Orientation="Horizontal" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Padding="12,8"
+                                        BackgroundColor="{Binding IsSelected, Converter={StaticResource SelectedColorBgConverter}}"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 14">
+                                        <Label
+                                            FontSize="14"
+                                            Text="{Binding Name}"
+                                            TextColor="{Binding IsSelected, Converter={StaticResource SelectedColorTextConverter}}" />
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectColorCommand}"
+                                                                  CommandParameter="{Binding Name}" />
+                                        </Border.GestureRecognizers>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding HasStorages}">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="16"
+                            Text="Память"
+                            TextColor="#172033" />
+                        <CollectionView
+                            HeightRequest="52"
+                            ItemsSource="{Binding AvailableStorages}"
+                            SelectionMode="None">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout ItemSpacing="8" Orientation="Horizontal" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Padding="12,8"
+                                        BackgroundColor="{Binding IsSelected, Converter={StaticResource SelectedStorageBgConverter}}"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 14">
+                                        <Label
+                                            FontSize="14"
+                                            Text="{Binding Name}"
+                                            TextColor="{Binding IsSelected, Converter={StaticResource SelectedStorageTextConverter}}" />
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectStorageCommand}"
+                                                                  CommandParameter="{Binding Name}" />
+                                        </Border.GestureRecognizers>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                        <Button
+                            BackgroundColor="#E8EEF9"
+                            Command="{Binding DecreaseQuantityCommand}"
+                            CornerRadius="14"
+                            Text="-"
+                            WidthRequest="48" />
+                        <Label
+                            Grid.Column="1"
+                            FontAttributes="Bold"
+                            FontSize="18"
+                            Text="{Binding Quantity}"
+                            VerticalTextAlignment="Center" />
+                        <Button
+                            Grid.Column="2"
+                            BackgroundColor="#1F6FEB"
+                            Command="{Binding IncreaseQuantityCommand}"
+                            CornerRadius="14"
+                            HorizontalOptions="Start"
+                            Text="+"
+                            WidthRequest="48" />
+                    </Grid>
+
+                    <Button
+                        BackgroundColor="#172033"
+                        Command="{Binding AddToCartCommand}"
+                        CornerRadius="16"
+                        Text="{Binding TotalPrice, StringFormat='Добавить в корзину • {0:N0} ₽'}"
+                        TextColor="White" />
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="18"
+                            Text="Описание"
+                            TextColor="#172033" />
+                        <Label
+                            FontSize="14"
+                            LineBreakMode="WordWrap"
+                            Text="{Binding Product.Description}"
+                            TextColor="#60708F" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border
+                Padding="18"
+                BackgroundColor="White"
+                IsVisible="{Binding HasSimilarProducts}"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 24">
+                <VerticalStackLayout Spacing="12">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="20"
+                        Text="Похожие товары"
+                        TextColor="#172033" />
+
+                    <CollectionView
+                        HeightRequest="260"
+                        ItemsSource="{Binding SimilarProducts}"
+                        SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout ItemSpacing="12" Orientation="Horizontal" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Padding="12"
+                                    BackgroundColor="#F8FAFF"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 18"
+                                    WidthRequest="180">
+                                    <VerticalStackLayout Spacing="10">
+                                        <Border
+                                            BackgroundColor="White"
+                                            HeightRequest="120"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 16">
+                                            <Image
+                                                Aspect="AspectFit"
+                                                Source="{Binding MainImageUrl}" />
+                                        </Border>
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontSize="15"
+                                            LineBreakMode="TailTruncation"
+                                            MaxLines="2"
+                                            Text="{Binding Name}"
+                                            TextColor="#172033" />
+                                        <Label
+                                            FontSize="16"
+                                            Text="{Binding Price, StringFormat='{0:N0} ₽'}"
+                                            TextColor="#1F6FEB" />
+                                        <Button
+                                            BackgroundColor="#E8EEF9"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.OpenSimilarProductCommand}"
+                                            CommandParameter="{Binding .}"
+                                            CornerRadius="12"
+                                            Text="Открыть"
+                                            TextColor="#172033" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border
+                Padding="18"
+                BackgroundColor="White"
+                IsVisible="{Binding HasReviews}"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 24">
+                <VerticalStackLayout Spacing="16">
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="⭐ Отзывы" FontSize="16" FontAttributes="Bold"/>
+                        <Label Text="Все отзывы ›" FontSize="14" TextColor="#1F6FEB" Grid.Column="1">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ViewAllReviewsCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" RowSpacing="4">
+                        <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2" HorizontalOptions="Start">
+                            <Label Text="{Binding Product.Rating, StringFormat='{0:F1}'}" FontSize="32" FontAttributes="Bold"/>
+                            <HorizontalStackLayout Spacing="4">
+                                <Label Text="⭐" FontSize="14"/>
+                                <Label Text="средняя оценка" FontSize="12" TextColor="#666666"/>
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+
+                        <Grid Grid.Row="0" Grid.Column="1" RowSpacing="4" ColumnSpacing="8">
+                            <Label Text="5" Grid.Row="0" Grid.Column="0" FontSize="12"/>
+                            <ProgressBar Progress="{Binding Rating5Percent}" HeightRequest="8" Grid.Row="0" Grid.Column="1" WidthRequest="120"/>
+                            <Label Text="4" Grid.Row="1" Grid.Column="0" FontSize="12"/>
+                            <ProgressBar Progress="{Binding Rating4Percent}" HeightRequest="8" Grid.Row="1" Grid.Column="1"/>
+                            <Label Text="3" Grid.Row="2" Grid.Column="0" FontSize="12"/>
+                            <ProgressBar Progress="{Binding Rating3Percent}" HeightRequest="8" Grid.Row="2" Grid.Column="1"/>
+                            <Label Text="2" Grid.Row="3" Grid.Column="0" FontSize="12"/>
+                            <ProgressBar Progress="{Binding Rating2Percent}" HeightRequest="8" Grid.Row="3" Grid.Column="1"/>
+                            <Label Text="1" Grid.Row="4" Grid.Column="0" FontSize="12"/>
+                            <ProgressBar Progress="{Binding Rating1Percent}" HeightRequest="8" Grid.Row="4" Grid.Column="1"/>
+                        </Grid>
+                    </Grid>
+
+                    <BoxView HeightRequest="1" BackgroundColor="#E8E8E8"/>
+
+                    <CollectionView ItemsSource="{Binding RecentReviews}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="10">
+                                        <Label Text="{Binding UserAvatar, FallbackValue='👤'}" FontSize="32"/>
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="{Binding UserName}" FontSize="14" FontAttributes="Bold"/>
+                                            <Label Text="{Binding CreatedAt, StringFormat='{0:dd MMM yyyy}'}" FontSize="11" TextColor="#666666"/>
+                                        </VerticalStackLayout>
+                                    </HorizontalStackLayout>
+
+                                    <HorizontalStackLayout Spacing="2">
+                                        <Label Text="{Binding RatingStars}" FontSize="14"/>
+                                    </HorizontalStackLayout>
+
+                                    <Label Text="{Binding Comment}" FontSize="14" TextColor="#333333" MaxLines="3" LineBreakMode="TailTruncation"/>
+
+                                    <Label Text="{Binding Advantages, StringFormat='✅ Достоинства: {0}'}" FontSize="12" TextColor="#28A745" IsVisible="{Binding Advantages, Converter={StaticResource IsNotNullConverter}}"/>
+                                    <Label Text="{Binding Disadvantages, StringFormat='❌ Недостатки: {0}'}" FontSize="12" TextColor="#DC3545" IsVisible="{Binding Disadvantages, Converter={StaticResource IsNotNullConverter}}"/>
+
+                                    <ScrollView Orientation="Horizontal" HeightRequest="70" IsVisible="{Binding HasImages}">
+                                        <HorizontalStackLayout Spacing="8">
+                                            <Frame CornerRadius="8" HeightRequest="60" WidthRequest="60" BackgroundColor="#F0F0F0">
+                                                <Image Source="{Binding FirstImage}" Aspect="AspectFill"/>
+                                            </Frame>
+                                        </HorizontalStackLayout>
+                                    </ScrollView>
+
+                                    <HorizontalStackLayout Spacing="16">
+                                        <HorizontalStackLayout Spacing="4">
+                                            <Label Text="👍" FontSize="14"/>
+                                            <Label Text="{Binding Likes}" FontSize="12" TextColor="#666666"/>
+                                        </HorizontalStackLayout>
+                                        <HorizontalStackLayout Spacing="4">
+                                            <Label Text="👎" FontSize="14"/>
+                                            <Label Text="{Binding Dislikes}" FontSize="12" TextColor="#666666"/>
+                                        </HorizontalStackLayout>
+                                    </HorizontalStackLayout>
+
+                                    <Label Text="Подтверждённая покупка" FontSize="10" TextColor="#1F6FEB" IsVisible="{Binding IsVerifiedPurchase}"/>
+                                    <BoxView HeightRequest="1" BackgroundColor="#E8E8E8" Margin="0,8,0,0"/>
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Button Text="Показать все отзывы ›" BackgroundColor="#F0F0F0" TextColor="#1F6FEB" CornerRadius="12" HeightRequest="44" FontSize="14" Command="{Binding ViewAllReviewsCommand}"/>
+
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

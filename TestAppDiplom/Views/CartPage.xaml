@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TestAppDiplom.Views.CartPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:converters="clr-namespace:TestAppDiplom.Converters"
+    Title="Корзина"
+    BackgroundColor="#F4F7FB">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="16">
+                <Border
+                 Padding="18"
+                 BackgroundColor="White"
+                 StrokeThickness="0"
+                 StrokeShape="RoundRectangle 24">
+                    <VerticalStackLayout Spacing="6">
+                        <Label
+                         FontAttributes="Bold"
+                         FontSize="26"
+                         Text="{Binding CartTitle}"
+                         TextColor="#172033" />
+                        <Label
+                         FontSize="14"
+                         Text="Проверьте товары и количество перед оформлением."
+                         TextColor="#60708F" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <ActivityIndicator
+                 HorizontalOptions="Center"
+                 IsRunning="{Binding IsBusy}"
+                 IsVisible="{Binding IsBusy}" />
+
+                <VerticalStackLayout IsVisible="{Binding IsCartEmpty}" Spacing="12">
+                    <Border
+                     Padding="24"
+                     BackgroundColor="White"
+                     StrokeThickness="0"
+                     StrokeShape="RoundRectangle 24">
+                        <VerticalStackLayout Spacing="12">
+                            <Label
+                             FontSize="42"
+                             HorizontalTextAlignment="Center"
+                             Text="🛒" />
+                            <Label
+                             FontAttributes="Bold"
+                             FontSize="20"
+                             HorizontalTextAlignment="Center"
+                             Text="В корзине пока пусто"
+                             TextColor="#172033" />
+                            <Button
+                             BackgroundColor="#1F6FEB"
+                             Clicked="OnGoToCatalogClicked"
+                             CornerRadius="14"
+                             Text="Перейти в каталог"
+                             TextColor="White" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <CollectionView
+                 IsVisible="{Binding IsCartEmpty, Converter={StaticResource InvertedBoolConverter}}"
+                 ItemsSource="{Binding CartItems}"
+                 SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border
+                             Padding="14"
+                             Margin="0,0,0,10"
+                             BackgroundColor="White"
+                             StrokeThickness="0"
+                             StrokeShape="RoundRectangle 20">
+                                <Grid ColumnDefinitions="96,*" ColumnSpacing="14">
+                                    <Border
+                                     BackgroundColor="#F4F7FB"
+                                     HeightRequest="96"
+                                     StrokeThickness="0"
+                                     StrokeShape="RoundRectangle 18"
+                                     WidthRequest="96">
+                                        <Image
+                                         Aspect="AspectFit"
+                                         Source="{Binding Product.MainImageUrl}" />
+                                    </Border>
+
+                                    <VerticalStackLayout Grid.Column="1" Spacing="8">
+                                        <Label
+                                         FontAttributes="Bold"
+                                         FontSize="16"
+                                         Text="{Binding Product.Name}"
+                                         TextColor="#172033" />
+                                        <Label
+                                         FontSize="14"
+                                         Text="{Binding Product.Price, StringFormat='Цена: {0:N0} ₽'}"
+                                         TextColor="#60708F" />
+                                        <Label
+                                         FontSize="14"
+                                         Text="{Binding Variant.Storage, StringFormat='Вариант: {0}'}"
+                                         TextColor="#60708F" />
+
+                                        <HorizontalStackLayout Spacing="8">
+                                            <Button
+                                             BackgroundColor="#E8EEF9"
+                                             Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DecreaseQuantityCommand}"
+                                             CommandParameter="{Binding .}"
+                                             CornerRadius="12"
+                                             Text="-"
+                                             WidthRequest="42" />
+                                            <Label
+                                             FontAttributes="Bold"
+                                             FontSize="16"
+                                             Text="{Binding Quantity}"
+                                             VerticalTextAlignment="Center" />
+                                            <Button
+                                             BackgroundColor="#E8EEF9"
+                                             Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.IncreaseQuantityCommand}"
+                                             CommandParameter="{Binding .}"
+                                             CornerRadius="12"
+                                             Text="+"
+                                             WidthRequest="42" />
+                                            <Button
+                                             BackgroundColor="#FFF1F2"
+                                             Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.RemoveItemCommand}"
+                                             CommandParameter="{Binding .}"
+                                             CornerRadius="12"
+                                             Text="Удалить"
+                                             TextColor="#B42318" />
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border
+         Grid.Row="1"
+         Margin="16,0,16,16"
+         Padding="18"
+         BackgroundColor="White"
+         StrokeThickness="0"
+         StrokeShape="RoundRectangle 24">
+            <VerticalStackLayout Spacing="12">
+                <Label
+                 FontAttributes="Bold"
+                 FontSize="20"
+                 Text="Итого"
+                 TextColor="#172033" />
+
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                    <Label Text="Товары" TextColor="#60708F" />
+                    <Label Grid.Column="1" Text="{Binding Subtotal, StringFormat='{0:N0} ₽'}" TextColor="#172033" />
+
+                    <Label Grid.Row="1" Text="Доставка" TextColor="#60708F" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding Delivery, StringFormat='{0:N0} ₽'}" TextColor="#172033" />
+
+                    <Label Grid.Row="2" FontAttributes="Bold" Text="Итого к оплате" TextColor="#172033" />
+                    <Label Grid.Row="2" Grid.Column="1" FontAttributes="Bold" Text="{Binding Total, StringFormat='{0:N0} ₽'}" TextColor="#1F6FEB" />
+                </Grid>
+
+                <HorizontalStackLayout Spacing="10">
+                    <Button
+                     BackgroundColor="#E8EEF9"
+                     Command="{Binding SelectDeliveryMethodCommand}"
+                     CommandParameter="pickup"
+                     CornerRadius="14"
+                     Text="Самовывоз"
+                     TextColor="#172033" />
+                    <Button
+                     BackgroundColor="#1F6FEB"
+                     Command="{Binding SelectDeliveryMethodCommand}"
+                     CommandParameter="courier"
+                     CornerRadius="14"
+                     Text="Доставка"
+                     TextColor="White" />
+                </HorizontalStackLayout>
+
+                <Button
+                 BackgroundColor="#172033"
+                 Command="{Binding CheckoutCommand}"
+                 CornerRadius="16"
+                 Text="Оформить заказ"
+                 TextColor="White" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

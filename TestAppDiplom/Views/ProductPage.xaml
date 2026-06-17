@@ -1,0 +1,120 @@
+<ContentPage
+    x:Class="TestAppDiplom.Views.ProductPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:converters="clr-namespace:TestAppDiplom.Converters"
+    Title="Каталог товаров"
+    BackgroundColor="#F4F7FB">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <Border
+            Margin="16,16,16,12"
+            Padding="18"
+            BackgroundColor="White"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 24">
+            <VerticalStackLayout Spacing="12">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="26"
+                    Text="Каталог"
+                    TextColor="#172033" />
+                <Label
+                    FontSize="14"
+                    Text="{Binding ProductCount, StringFormat='Найдено товаров: {0}'}"
+                    TextColor="#60708F" />
+                <SearchBar
+                    Placeholder="Поиск по названию"
+                    SearchCommand="{Binding SearchCommand}"
+                    Text="{Binding SearchQuery}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,0,16,24" Spacing="12">
+                    <ActivityIndicator
+                        HorizontalOptions="Center"
+                        IsRunning="{Binding IsBusy}"
+                        IsVisible="{Binding IsBusy}" />
+
+                    <CollectionView ItemsSource="{Binding Products}" SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Padding="14"
+                                    Margin="0,0,0,10"
+                                    BackgroundColor="White"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 20">
+                                    <Grid ColumnDefinitions="110,*" ColumnSpacing="14">
+                                        <Border
+                                            BackgroundColor="#F4F7FB"
+                                            HeightRequest="110"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 18"
+                                            WidthRequest="110">
+                                            <Image
+                                                Aspect="AspectFit"
+                                                Source="{Binding MainImageUrl}" />
+                                        </Border>
+
+                                        <VerticalStackLayout Grid.Column="1" Spacing="8">
+                                            <Label
+                                                FontSize="13"
+                                                Text="{Binding Brand}"
+                                                TextColor="#60708F" />
+                                            <Label
+                                                FontAttributes="Bold"
+                                                FontSize="17"
+                                                MaxLines="2"
+                                                Text="{Binding Name}"
+                                                TextColor="#172033" />
+                                            <Label
+                                                FontSize="13"
+                                                MaxLines="2"
+                                                Text="{Binding ShortDescription}"
+                                                TextColor="#7A8AA6" />
+                                            <HorizontalStackLayout Spacing="10">
+                                                <Label
+                                                    FontAttributes="Bold"
+                                                    FontSize="18"
+                                                    Text="{Binding Price, StringFormat='{0:N0} ₽'}"
+                                                    TextColor="#1F6FEB" />
+                                                <Label
+                                                    FontSize="14"
+                                                    Text="{Binding Rating, StringFormat='⭐ {0:F1}'}"
+                                                    TextColor="#F59E0B" />
+                                            </HorizontalStackLayout>
+                                            <Button
+                                                BackgroundColor="#172033"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.OpenProductCommand}"
+                                                CommandParameter="{Binding .}"
+                                                CornerRadius="12"
+                                                HorizontalOptions="Start"
+                                                Text="Открыть карточку"
+                                                TextColor="White" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Label
+                        FontSize="14"
+                        HorizontalTextAlignment="Center"
+                        IsVisible="{Binding HasProducts, Converter={StaticResource InvertedBoolConverter}}"
+                        Text="Товары не найдены."
+                        TextColor="#7A8AA6" />
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </Grid>
+</ContentPage>

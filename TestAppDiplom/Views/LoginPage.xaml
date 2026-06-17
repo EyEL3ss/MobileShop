@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TestAppDiplom.Views.LoginPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Вход"
+    BackgroundColor="{AppThemeBinding Light=#F4F7FB, Dark=#111827}">
+
+    <Grid Padding="24">
+        <Border
+            Padding="24"
+            BackgroundColor="{AppThemeBinding Light=White, Dark=#1F2937}"
+            MaximumWidthRequest="460"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 28"
+            VerticalOptions="Center">
+            <VerticalStackLayout Spacing="16">
+                <Label
+                    FontSize="14"
+                    Text="Авторизация"
+                    TextColor="#60708F" />
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="30"
+                    Text="Войдите в аккаунт"
+                    TextColor="#172033" />
+                <Label
+                    FontSize="14"
+                    Text="После входа приложение откроет основные страницы. Можно продолжить и в гостевом режиме."
+                    TextColor="#60708F" />
+
+                <Entry
+                    Placeholder="Email или телефон"
+                    Text="{Binding Email}" />
+                <Entry
+                    IsPassword="True"
+                    Placeholder="Пароль"
+                    Text="{Binding PasswordHash}" />
+
+                <ActivityIndicator
+                    HorizontalOptions="Center"
+                    IsRunning="{Binding IsBusy}"
+                    IsVisible="{Binding IsBusy}" />
+
+                <Button
+                    BackgroundColor="#172033"
+                    Command="{Binding LoginCommand}"
+                    CornerRadius="16"
+                    Text="Войти"
+                    TextColor="White" />
+                <Button
+                    BackgroundColor="#E8EEF9"
+                    Command="{Binding FillDemoCredentialsCommand}"
+                    CornerRadius="16"
+                    Text="Подставить тестовые данные"
+                    TextColor="#172033" />
+                <Button
+                    BackgroundColor="#F8FAFC"
+                    BorderColor="#D0D5DD"
+                    BorderWidth="1"
+                    Command="{Binding ContinueAsGuestCommand}"
+                    CornerRadius="16"
+                    Text="Продолжить как гость"
+                    TextColor="#172033" />
+                <Button Text="Создать аккаунт"
+                        Command="{Binding RegisterNewAccountCommand}"
+                        TextColor="#2196F3"
+                        BackgroundColor="Transparent"
+                        BorderColor="#2196F3"
+                        BorderWidth="1"
+                        CornerRadius="10"
+                        HeightRequest="40" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

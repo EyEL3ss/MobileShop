@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="TestAppDiplom.Views.RegisterPage"
+             Title="RegisterPage">
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" 
+                             Padding="30"
+                             VerticalOptions="Center">
+
+            <VerticalStackLayout Spacing="10"
+                                 HorizontalOptions="Center">
+                <Label Text="🏪" 
+                       FontSize="60"
+                       HorizontalTextAlignment="Center"/>
+                <Label Text="ЭЛЕКТРОН" 
+                       FontSize="28" 
+                       FontAttributes="Bold" 
+                       TextColor="#0066CC"
+                       HorizontalTextAlignment="Center"/>
+                <Label Text="Магазин электроники" 
+                       FontSize="14" 
+                       TextColor="#666666"
+                       HorizontalTextAlignment="Center"/>
+                <Label Text="Создание аккаунта" 
+                       FontSize="18" 
+                       FontAttributes="Bold"
+                       TextColor="#333333"
+                       HorizontalTextAlignment="Center"
+                       Margin="0,10,0,0"/>
+            </VerticalStackLayout>
+
+            <Label Text="{Binding ErrorMessage}" 
+                   TextColor="#DC3545"
+                   FontSize="14"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotNullConverter}}"
+                   HorizontalTextAlignment="Center"/>
+
+            <Frame CornerRadius="10"
+                   Padding="0"
+                   BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#1F2937}"
+                   BorderColor="#E0E0E0"
+                   HasShadow="False">
+                <Entry x:Name="emailEntry"
+                       Placeholder="Email"
+                       Text="{Binding Email}"
+                       Keyboard="Email"
+                       TextColor="#333333"
+                       PlaceholderColor="#999999"
+                       BackgroundColor="Transparent"
+                       FontSize="16"/>
+            </Frame>
+
+            <Frame CornerRadius="10"
+                   Padding="0"
+                   BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#1F2937}"
+                   BorderColor="#E0E0E0"
+                   HasShadow="False">
+                <Entry x:Name="phoneEntry"
+                       Placeholder="Телефон"
+                       Text="{Binding Phone}"
+                       Keyboard="Telephone"
+                       TextColor="#333333"
+                       PlaceholderColor="#999999"
+                       BackgroundColor="Transparent"
+                       FontSize="16"/>
+            </Frame>
+
+            <Grid ColumnDefinitions="*,*"
+                  ColumnSpacing="15">
+                <Frame CornerRadius="10"
+                       Padding="0"
+                       BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#1F2937}"
+                       BorderColor="#E0E0E0"
+                       HasShadow="False"
+                       Grid.Column="0">
+                    <Entry x:Name="firstNameEntry"
+                           Placeholder="Имя"
+                           Text="{Binding FirstName}"
+                           TextColor="#333333"
+                           PlaceholderColor="#999999"
+                           BackgroundColor="Transparent"
+                           FontSize="16"/>
+                </Frame>
+
+                <Frame CornerRadius="10"
+                       Padding="0"
+                       BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#1F2937}"
+                       BorderColor="#E0E0E0"
+                       HasShadow="False"
+                       Grid.Column="1">
+                    <Entry x:Name="lastNameEntry"
+                           Placeholder="Фамилия"
+                           Text="{Binding LastName}"
+                           TextColor="#333333"
+                           PlaceholderColor="#999999"
+                           BackgroundColor="Transparent"
+                           FontSize="16"/>
+                </Frame>
+            </Grid>
+
+            <Frame CornerRadius="10"
+                   Padding="0"
+                   BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#1F2937}"
+                   BorderColor="#E0E0E0"
+                   HasShadow="False">
+                <Entry x:Name="passwordEntry"
+                       Placeholder="Пароль"
+                       Text="{Binding PasswordHash}"
+                       IsPassword="True"
+                       TextColor="#333333"
+                       PlaceholderColor="#999999"
+                       BackgroundColor="Transparent"
+                       FontSize="16"/>
+            </Frame>
+
+            <Frame CornerRadius="10"
+                   Padding="0"
+                   BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#1F2937}"
+                   BorderColor="#E0E0E0"
+                   HasShadow="False">
+                <Entry x:Name="confirmPasswordEntry"
+                       Placeholder="Подтвердите пароль"
+                       Text="{Binding ConfirmPasswordHash}"
+                       IsPassword="True"
+                       TextColor="#333333"
+                       PlaceholderColor="#999999"
+                       BackgroundColor="Transparent"
+                       FontSize="16"/>
+            </Frame>
+
+            <HorizontalStackLayout Spacing="10">
+                <CheckBox x:Name="termsCheckBox"
+                          IsChecked="{Binding IsTermsAccepted}"
+                          Color="#0066CC"/>
+                <Label>
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="Я принимаю " />
+                            <Span Text="условия использования"
+                                  TextColor="#0066CC"
+                                  TextDecorations="Underline">
+                                <Span.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnTermsTapped"/>
+                                </Span.GestureRecognizers>
+                            </Span>
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+            </HorizontalStackLayout>
+
+            <Button Text="ЗАРЕГИСТРИРОВАТЬСЯ"
+                    BackgroundColor="#0066CC"
+                    TextColor="White"
+                    CornerRadius="12"
+                    HeightRequest="50"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    Command="{Binding RegisterCommand}"
+                    IsEnabled="{Binding IsLoading, Converter={StaticResource InvertedBoolConverter}}">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button"
+                                 Binding="{Binding IsLoading}"
+                                 Value="True">
+                        <Setter Property="Text" Value="Регистрация..." />
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+            <ActivityIndicator IsVisible="{Binding IsLoading}"
+                               IsRunning="{Binding IsLoading}"
+                               Color="#0066CC"/>
+
+            <HorizontalStackLayout HorizontalOptions="Center"
+                                   Spacing="10">
+                <BoxView HeightRequest="1" 
+                         WidthRequest="100" 
+                         Color="#E0E0E0"
+                         VerticalOptions="Center"/>
+                <Label Text="или"
+                       TextColor="#666666"/>
+                <BoxView HeightRequest="1" 
+                         WidthRequest="100" 
+                         Color="#E0E0E0"
+                         VerticalOptions="Center"/>
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout Spacing="20"
+                                   HorizontalOptions="Center">
+                <Frame CornerRadius="25"
+                       WidthRequest="50"
+                       HeightRequest="50"
+                       BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#1F2937}"
+                       BorderColor="#E0E0E0">
+                    <Label Text="G" 
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="#333333"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"/>
+                    <Frame.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnGoogleRegisterClicked"/>
+                    </Frame.GestureRecognizers>
+                </Frame>
+
+                <Frame CornerRadius="25"
+                       WidthRequest="50"
+                       HeightRequest="50"
+                       BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#1F2937}"
+                       BorderColor="#E0E0E0">
+                    <Label Text="VK" 
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="#333333"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"/>
+                    <Frame.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnVkRegisterClicked"/>
+                    </Frame.GestureRecognizers>
+                </Frame>
+
+                <Frame CornerRadius="25"
+                       WidthRequest="50"
+                       HeightRequest="50"
+                       BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#1F2937}"
+                       BorderColor="#E0E0E0">
+                    <Label Text="📱" 
+                           FontSize="20"
+                           TextColor="#333333"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"/>
+                    <Frame.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnPhoneRegisterClicked"/>
+                    </Frame.GestureRecognizers>
+                </Frame>
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout HorizontalOptions="Center"
+                                   Spacing="5">
+                <Label Text="Уже есть аккаунт?"
+                       TextColor="#666666"/>
+                <Label Text="Войти"
+                       TextColor="#0066CC"
+                       TextDecorations="Underline">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding NavigateToLoginCommand}"/>
+                    </Label.GestureRecognizers>
+                </Label>
+            </HorizontalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
